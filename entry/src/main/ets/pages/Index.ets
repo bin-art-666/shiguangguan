@@ -80,7 +80,7 @@ struct Index {
 
   build() {
     Stack({ alignContent: Alignment.TopStart }) {
-      AuraLayer({ motionSpeed: 1, blurRadius: 34 })
+      AuraLayer({ motionSpeed: 1, blurRadius: 34, paused: this.selectedPhoto !== null })
       GalaxyCanvas({
         photos: this.photos,
         onPhotoSelected: (photo: PhotoRecord) => {

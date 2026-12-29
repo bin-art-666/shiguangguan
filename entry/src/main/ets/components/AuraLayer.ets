@@ -25,11 +25,13 @@ class AuraOrb {
 export struct AuraLayer {
   @Prop motionSpeed: number = 1;
   @Prop blurRadius: number = 34;
+  @Prop @Watch('updateAnimation') paused: boolean = false;
   private settings: RenderingContextSettings = new RenderingContextSettings(true);
   private context: CanvasRenderingContext2D = new CanvasRenderingContext2D(this.settings);
   private timerId: number = -1;
   private startedAt: number = 0;
   private isReady: boolean = false;
+  private isVisible: boolean = true;
   private orbs: AuraOrb[] = [
     new AuraOrb(0.23, 0.25, 0.12, 0.08, 0.46, 0.00019, 0.2, '96, 75, 255'),
     new AuraOrb(0.76, 0.42, 0.10, 0.13, 0.42, 0.00015, 2.1, '15, 181, 255'),
@@ -44,7 +46,11 @@ export struct AuraLayer {
     this.stopAnimation();
   }
 
-  private startAnimation(): void {
+  private updateAnimation(): void {
+    if (!this.isReady || !this.isVisible || this.paused) {
+      this.stopAnimation();
+      return;
+    }
     if (this.timerId >= 0) {
       return;
     }
@@ -103,14 +109,11 @@ export struct AuraLayer {
       .height('100%')
       .onReady(() => {
         this.isReady = true;
-        this.startAnimation();
+        this.updateAnimation();
       })
       .onVisibleAreaChange([0.0, 1.0], (isVisible: boolean, currentRatio: number) => {
-        if (isVisible && currentRatio > 0) {
-          this.startAnimation();
-        } else {
-          this.stopAnimation();
-        }
+        this.isVisible = isVisible && currentRatio > 0;
+        this.updateAnimation();
       })
       .hitTestBehavior(HitTestMode.None)
   }
